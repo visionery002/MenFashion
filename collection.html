@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Habesha Thread | Modern Heritage Collection</title>
+  <meta name="description" content="Explore the Habesha Thread curated edit — contemporary Ethiopian handloom weaves recontextualized into modern tailoring."/>
+
+  <!-- Tailwind CSS Engine -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#fbf9f8",
+            "primary": "#000000",
+            "surface": "#fbf9f8",
+            "on-surface": "#1b1c1c",
+            "on-surface-variant": "#444748",
+            "surface-container": "#efeded",
+            "background": "#fbf9f8",
+            "secondary": "#735c00",
+            "on-secondary": "#ffffff",
+            "outline-variant": "#c4c7c7",
+            "surface-container-high": "#e9e8e7",
+            "surface-container-low": "#f5f3f3",
+            "outline": "#747878"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "sm": "12px",
+            "container-max": "1280px",
+            "lg": "48px",
+            "xl": "80px",
+            "xs": "4px",
+            "md": "24px",
+            "base": "8px",
+            "gutter": "24px"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "display-lg": ["Playfair Display"],
+            "headline-md": ["Playfair Display"],
+            "label-sm": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-lg": ["Playfair Display"],
+            "headline-xl": ["Playfair Display"],
+            "body-md": ["Inter"]
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <!-- Core Design System Custom Styles -->
+  <link href="css/custom.css" rel="stylesheet"/>
+
+  <style>
+    /* Mobile filter drawer */
+    #filter-drawer {
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    #filter-drawer.open {
+      transform: translateY(0);
+    }
+    #filter-overlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #filter-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    /* Product card entry animation */
+    .product-card {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .product-card.hidden-card {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+    /* Mobile category pills */
+    .cat-pill {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cat-pill.active {
+      background-color: #1a1a1a;
+      color: #fbf9f8;
+      border-color: #1a1a1a;
+    }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface selection:bg-secondary selection:text-white">
+
+  <!-- 1. Shared Navigation Bar -->
+  <nav class="fixed top-0 w-full z-50 bg-surface/80 nav-blur border-b border-outline/10 transition-all duration-300">
+    <div class="flex justify-between items-center px-md md:px-lg py-md max-w-container-max mx-auto h-16 md:h-20">
+      <a href="index.html" class="font-headline-lg text-lg md:text-2xl font-bold text-primary uppercase tracking-tighter hover:text-secondary transition-colors">
+        Habesha Thread
+      </a>
+      
+      <div class="hidden md:flex items-center gap-xl">
+        <a class="font-label-lg text-primary border-b border-secondary pb-px transition-colors" href="collection.html">Collections</a>
+        <a class="font-label-lg text-on-surface-variant hover:text-primary transition-colors" href="collection.html">Editorial</a>
+        <a class="font-label-lg text-on-surface-variant hover:text-primary transition-colors" href="atelier.html">Atelier Story</a>
+        <a class="font-label-lg text-on-surface-variant hover:text-primary transition-colors" href="atelier.html">Private Bespoke</a>
+      </div>
+      
+      <div class="flex items-center gap-md">
+        <!-- Search Trigger -->
+        <button class="search-trigger hover:text-secondary transition-colors p-1 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px] md:text-[24px] align-middle">search</span>
+        </button>
+        
+        <!-- Cart/Bag Trigger -->
+        <button class="cart-trigger hover:text-secondary transition-colors relative p-1 flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px] md:text-[24px] align-middle">shopping_bag</span>
+          <span class="cart-count-badge absolute -top-1 -right-1 bg-primary text-white w-4 h-4 rounded-full text-[10px] flex items-center justify-center font-bold">0</span>
+        </button>
+        
+        <!-- Mobile Menu Trigger -->
+        <button id="mobile-menu-trigger" class="md:hidden hover:text-secondary transition-colors p-1">
+          <span class="material-symbols-outlined text-[22px] align-middle">menu</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-drawer" class="fixed inset-0 z-[60] transform translate-x-full transition-transform duration-300 ease-in-out md:hidden flex justify-end">
+    <div id="mobile-drawer-overlay" class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+    <div class="relative w-72 h-full bg-surface shadow-2xl flex flex-col p-lg justify-start space-y-lg border-l border-outline/10">
+      <div class="flex justify-between items-center pb-md border-b border-outline/10">
+        <span class="font-label-lg uppercase tracking-widest text-[#d4af37]">House Menu</span>
+        <button id="mobile-drawer-close" class="hover:text-secondary">
+          <span class="material-symbols-outlined text-[24px]">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-md">
+        <a class="font-headline-md text-xl hover:text-secondary transition-colors" href="index.html">Home</a>
+        <a class="font-headline-md text-xl hover:text-secondary transition-colors" href="collection.html">The Curation</a>
+        <a class="font-headline-md text-xl hover:text-secondary transition-colors" href="atelier.html">Private Atelier</a>
+        <a class="font-headline-md text-xl hover:text-secondary transition-colors" href="atelier.html">Loom Story</a>
+      </div>
+      <!-- Mobile drawer social -->
+      <div class="mt-auto pt-lg border-t border-outline/10 flex gap-md">
+        <a href="#" class="opacity-60 hover:opacity-100 transition-opacity"><span class="material-symbols-outlined">public</span></a>
+        <a href="#" class="opacity-60 hover:opacity-100 transition-opacity"><span class="material-symbols-outlined">share</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Main Layout Curated Catalog -->
+  <main class="pt-24 md:pt-32 pb-xl max-w-container-max mx-auto px-md">
+    <!-- Editorial Header Section -->
+    <section class="mb-lg md:mb-xl">
+      <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-md border-b border-outline/10 pb-lg">
+        <div class="max-w-2xl space-y-sm">
+          <span class="font-label-lg text-secondary uppercase tracking-[0.25em] text-xs">Shop The Curated Edit</span>
+          <h1 class="font-headline-xl text-3xl md:text-[48px] font-bold leading-none tracking-tight">Modern Heritage</h1>
+          <p class="font-body-lg text-on-surface-variant leading-relaxed text-sm md:text-base">
+            Explore a dynamic, structured landscape of ancient Ethiopian handloom weaves recontextualized into modern tailoring for the global citizen.
+          </p>
+        </div>
+        <a href="atelier.html" class="hidden md:flex items-center gap-base font-label-lg uppercase border-b-2 border-primary pb-base cursor-pointer hover:text-secondary hover:border-secondary transition-all text-xs tracking-widest font-bold">
+          View Atelier Stories <span class="material-symbols-outlined text-sm">north_east</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Mobile: Category Pills + Filter Button Row -->
+    <div class="flex items-center gap-sm md:hidden mb-lg overflow-x-auto scrollbar-hide pb-2">
+      <button id="mobile-filter-btn" class="flex-shrink-0 flex items-center gap-xs border border-outline px-sm py-xs font-label-sm uppercase tracking-wider text-[11px] font-bold hover:border-primary transition-all">
+        <span class="material-symbols-outlined text-[16px]">tune</span> Filter
+      </button>
+      <button onclick="filterCategory('all')" data-cat="all" class="cat-pill active border border-outline px-sm py-xs font-label-sm uppercase tracking-wider text-[11px] font-bold transition-all">All</button>
+      <button onclick="filterCategory('suits')" data-cat="suits" class="cat-pill border border-outline px-sm py-xs font-label-sm uppercase tracking-wider text-[11px] font-bold transition-all">Suits</button>
+      <button onclick="filterCategory('tunics')" data-cat="tunics" class="cat-pill border border-outline px-sm py-xs font-label-sm uppercase tracking-wider text-[11px] font-bold transition-all">Gabi Edit</button>
+      <button onclick="filterCategory('accessories')" data-cat="accessories" class="cat-pill border border-outline px-sm py-xs font-label-sm uppercase tracking-wider text-[11px] font-bold transition-all">Accents</button>
+    </div>
+
+    <!-- Traditional Geometric Splitter line -->
+    <div class="h-1 w-full mb-lg md:mb-xl overflow-hidden opacity-10">
+      <div class="tibeb-pattern h-full w-full"></div>
+    </div>
+
+    <!-- Category Filters + Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter items-start">
+      <!-- Sidebar Filters: Desktop only -->
+      <aside class="md:col-span-2 space-y-lg sticky top-32 h-fit hidden md:block">
+        <div class="pb-md border-b border-outline/15">
+          <div class="flex items-center justify-between w-full group">
+            <span class="font-label-lg uppercase tracking-widest text-xs font-bold">Refine Filter</span>
+            <span class="material-symbols-outlined text-sm text-secondary">tune</span>
+          </div>
+        </div>
+        
+        <div class="space-y-md">
+          <!-- Category selection list -->
+          <div>
+            <h3 class="font-label-sm uppercase tracking-[0.15em] text-[#d4af37] text-xs font-bold mb-sm">Category</h3>
+            <ul class="space-y-2">
+              <li><button onclick="filterCategory('all')" id="cat-all" class="font-body-md text-sm font-bold border-b border-primary pb-px">All Collections</button></li>
+              <li><button onclick="filterCategory('suits')" id="cat-suits" class="font-body-md text-sm text-on-surface-variant hover:text-primary transition-all">Formal Negus Suits</button></li>
+              <li><button onclick="filterCategory('tunics')" id="cat-tunics" class="font-body-md text-sm text-on-surface-variant hover:text-primary transition-all">The Gabi Edit</button></li>
+              <li><button onclick="filterCategory('accessories')" id="cat-accessories" class="font-body-md text-sm text-on-surface-variant hover:text-primary transition-all">Accents &amp; Belts</button></li>
+            </ul>
+          </div>
+          
+          <!-- Size toggler -->
+          <div>
+            <h3 class="font-label-sm uppercase tracking-[0.15em] text-[#d4af37] text-xs font-bold mb-sm">Size</h3>
+            <div class="flex flex-wrap gap-2">
+              <button class="text-[10px] w-8 h-8 border border-outline-variant hover:border-primary flex items-center justify-center transition-all">S</button>
+              <button class="text-[10px] w-8 h-8 border border-primary bg-primary text-white flex items-center justify-center font-bold">M</button>
+              <button class="text-[10px] w-8 h-8 border border-outline-variant hover:border-primary flex items-center justify-center transition-all">L</button>
+              <button class="text-[10px] w-8 h-8 border border-outline-variant hover:border-primary flex items-center justify-center transition-all">XL</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Product Grid -->
+      <section class="md:col-span-10">
+        <div class="flex justify-between items-center mb-lg pb-sm border-b border-outline/5">
+          <span class="font-label-sm text-on-surface-variant uppercase tracking-widest text-xs">Selected Works (<span id="total-works">5</span>)</span>
+          <div class="flex items-center gap-base cursor-pointer group">
+            <span class="font-label-lg uppercase tracking-wider text-xs font-bold group-hover:text-secondary transition-colors">Sort: Featured</span>
+            <span class="material-symbols-outlined text-[18px]">expand_more</span>
+          </div>
+        </div>
+
+        <!-- MOBILE: 2-Column Stacked Grid -->
+        <div class="grid grid-cols-2 gap-sm md:hidden" id="mobile-grid">
+          
+          <!-- Mobile Card 1: Negus Suit -->
+          <div class="product-card col-span-2 group cursor-pointer flex flex-col" data-category="suits">
+            <a href="product.html" class="block relative aspect-[16/9] overflow-hidden bg-surface-container border border-outline/5 mb-sm hover-zoom-container">
+              <img alt="Contemporary Negus Suit" class="w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOyijPm1Ox0Ibg5LKTnbHYcTNf7rGkQ-1__nNMaTBjXm-ma5FuwFXUKNZO1lmVSHLntOKd0BDTZ_YN6BjaGYbX80xhVn48cvn0f4Pk6g0zzlGmco3YMiFThSBrsWIC8A__qhLuUSsCnglPfx8DqCx6wJFpkppQzKD6zeGVjpKcOSOFNv1Fglw2S6_j4tNDbxCmnSYjDoQEgN28Xzi5G-xDQFi5vXCbP0X47mmoCabXOCBb1FmArX32-5ltn4nMV6irtVLKKME2c3Y"/>
+              <div class="absolute top-0 right-0 bg-secondary text-white px-sm py-xs font-label-sm uppercase m-sm tracking-widest text-[9px] font-bold">
+                Editorial
+              </div>
+            </a>
+            <div class="flex justify-between items-end px-xs">
+              <div>
+                <h4 class="font-headline-md text-sm font-bold leading-tight mb-xs">Contemporary Negus Suit</h4>
+                <p class="text-on-surface-variant text-[10px]">Charcoal Grey / Gold lapels</p>
+              </div>
+              <div class="text-right flex-shrink-0 pl-xs">
+                <p class="font-bold text-secondary text-sm">$1,450</p>
+                <button data-product-id="negus-suit" class="add-to-cart-btn mt-1 bg-primary text-white text-[9px] uppercase tracking-widest font-bold px-sm py-xs">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Card 2: Gabi Tunic -->
+          <div class="product-card group cursor-pointer flex flex-col" data-category="tunics">
+            <a href="product.html" class="block relative aspect-[3/4] overflow-hidden bg-surface-container border border-outline/5 mb-sm hover-zoom-container">
+              <img alt="The Artisan Gabi Tunic" class="w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDEmj5AOH4ciFe4Xu8JtQR1lt3cvII18TgmGFOKYDGqbgZOHiCPr1wlPh402wtx_jS013EVN_LPGVunAJmk8lQznITelibGop1wZosXrA-NFB7jOK4joBg78-r59bAaP84ysVjDbl9LRh4B9U9RFOn6yLZ5_coMhGucWU1uQdHSa2odIblmovUsTG15_sh1zX6obFQfvDHNcxxsCZ1Do13N1Z8p1HLKpGubmZjUDSTdquhoLKNI0jnGqnPihL3uf-FHKAxPFEkmbs"/>
+            </a>
+            <div class="px-xs">
+              <h4 class="font-headline-md text-xs font-bold leading-tight mb-xs">Artisan Gabi Tunic</h4>
+              <div class="flex justify-between items-center">
+                <p class="text-on-surface-variant text-[10px]">Hand-spun cotton</p>
+                <span class="font-bold text-secondary text-xs">$720</span>
+              </div>
+              <button data-product-id="gabi-tunic" class="add-to-cart-btn w-full mt-sm bg-primary text-white text-[9px] uppercase tracking-widest font-bold py-xs">Quick Add</button>
+            </div>
+          </div>
+
+          <!-- Mobile Card 3: Negade Blazer -->
+          <div class="product-card group cursor-pointer flex flex-col" data-category="tunics">
+            <a href="product.html" class="block relative aspect-[3/4] overflow-hidden bg-surface-container border border-outline/5 mb-sm hover-zoom-container">
+              <img alt="City Negade Blazer" class="w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7si1vTCGyOBQo5aElSk334feMezql9lBWEuIhes1GJ9IoUPhLv5oJT-0pJuKraG65EYyVPbxaRMACa9X47ie_3pjo5lTva-2GF9_985G9EkFA_rl3JDtwi0jKXkyrB2CeKFPvLUfHFplUnU6kGSpRNGBf1owB5dqbjXtwqDgYUf1Tc1W5g4k_DFT05XVC-nePDf0-LPuaMjMdWV1TzuS679PhSIVNzgpVOQpZbMesz-rAfCL1k7Zwor99xXD5zlk8Bb77ayShBMM"/>
+            </a>
+            <div class="px-xs">
+              <h4 class="font-headline-md text-xs font-bold leading-tight mb-xs">City Negade Blazer</h4>
+              <div class="flex justify-between items-center">
+                <p class="text-on-surface-variant text-[10px]">Navy Italian Linen</p>
+                <span class="font-bold text-secondary text-xs">$890</span>
+              </div>
+              <button data-product-id="negade-blazer" class="add-to-cart-btn w-full mt-sm bg-primary text-white text-[9px] uppercase tracking-widest font-bold py-xs">Quick Add</button>
+            </div>
+          </div>
+
+          <!-- Mobile Card 4: Belt -->
+          <div class="product-card group cursor-pointer flex flex-col" data-category="accessories">
+            <a href="product.html" class="block relative aspect-[2/3] overflow-hidden bg-surface-container border border-outline/5 mb-sm hover-zoom-container">
+              <img alt="Axumite Leather Belt" class="w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHtCntVzkRH3PIKKKBUUiHxLxlhZYHFAUWq3C5yaoC0oJRh8gz8sJgWw7ts69YtuZRo783GY1MzBm7wcmOr-7GH4jv76yDwTWniRBH-L6Uwur8Zwwgq0wWHYD_Kkc2HMHOqZLgQdoS_LYIf0xeJc5BAqC472rFsOxEnznRie4rwnADiuWwzW9Px94Lw0PHQtDdCDwVr6QYVuQ71gBIZVEyuin8FEi0u8J--gD3CM34jcM5L3ueCaqbTzAyhDFZZtSm37FBwCrJg3Y"/>
+            </a>
+            <div class="px-xs">
+              <h4 class="font-headline-md text-xs font-bold leading-tight mb-xs">Axumite Belt</h4>
+              <div class="flex justify-between items-center">
+                <p class="text-on-surface-variant text-[10px]">Veg-tanned / Gold</p>
+                <span class="font-bold text-secondary text-xs">$340</span>
+              </div>
+              <button data-product-id="axumite-belt" class="add-to-cart-btn w-full mt-sm bg-primary text-white text-[9px] uppercase tracking-widest font-bold py-xs">Quick Add</button>
+            </div>
+          </div>
+
+          <!-- Mobile Card 5: Imperial Vest -->
+          <div class="product-card group cursor-pointer flex flex-col" data-category="accessories">
+            <a href="product.html" class="block relative aspect-[4/5] overflow-hidden bg-surface-container border border-outline/5 mb-sm hover-zoom-container">
+              <img alt="Imperial Ritual Vest" class="w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7r4L-hRe8rLWr0hLadRlJS1egeUffXFzsUHfRqgKvqhFxenHlGBGqvx4w7LasTNsF97ubmjtjKESQh0MVMf_O3rCDXeZFveYacifIy3PZpXGPqnAcfCwsL5cWJfZsJo6dzdym5MfHymDplo0zIykdPI0JGsoTyECtCyRMHFOz_eQaOnVpfLGnRoa7OJ9aPW-jG6eQ-bUjryTEwYPOVOrfH3KiD8FV3I8JqmVMZn8mRmriyOFtkE18pPCCD5IJ8ru50XMOa2ZBq38"/>
+              <div class="absolute top-0 left-0 bg-[#1a1a1a] text-white px-sm py-xs font-label-sm uppercase tracking-widest m-xs text-[9px] font-bold">
+                Exclusive
+              </div>
+            </a>
+            <div class="px-xs">
+              <h4 class="font-headline-md text-xs font-bold leading-tight mb-xs">Imperial Ritual Vest</h4>
+              <div class="flex justify-between items-center">
+                <p class="text-on-surface-variant text-[10px]">Axumite Weave wool</p>
+                <span class="font-bold text-secondary text-xs">$680</span>
+              </div>
+              <button data-product-id="ritual-vest" class="add-to-cart-btn w-full mt-sm bg-primary text-white text-[9px] uppercase tracking-widest font-bold py-xs">Quick Add</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- DESKTOP: Dynamic Masonry Rhythm Grid -->
+        <div class="hidden md:grid grid-cols-1 sm:grid-cols-6 lg:grid-cols-12 gap-gutter items-start">
+          
+          <!-- 1. Large Featured Card (Negus Suit - Span 8) -->
+          <div class="product-card group sm:col-span-6 lg:col-span-8 mb-lg cursor-pointer flex flex-col justify-between" data-category="suits">
+            <div class="relative aspect-[16/10] overflow-hidden bg-surface-container mb-md border border-outline/5 hover-zoom-container">
+              <img alt="Contemporary Negus Suit" class="image-zoom w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOyijPm1Ox0Ibg5LKTnbHYcTNf7rGkQ-1__nNMaTBjXm-ma5FuwFXUKNZO1lmVSHLntOKd0BDTZ_YN6BjaGYbX80xhVn48cvn0f4Pk6g0zzlGmco3YMiFThSBrsWIC8A__qhLuUSsCnglPfx8DqCx6wJFpkppQzKD6zeGVjpKcOSOFNv1Fglw2S6_j4tNDbxCmnSYjDoQEgN28Xzi5G-xDQFi5vXCbP0X47mmoCabXOCBb1FmArX32-5ltn4nMV6irtVLKKME2c3Y"/>
+              <div class="absolute top-0 right-0 bg-secondary text-white px-md py-sm font-label-sm uppercase m-md shadow-lg tracking-widest text-[10px] font-bold">
+                Editorial Highlight
+              </div>
+              <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                <button data-product-id="negus-suit" class="add-to-cart-btn bg-white text-primary px-lg py-md tracking-widest font-label-lg uppercase border border-primary hover:bg-[#1a1a1a] hover:text-white transition-all transform translate-y-4 group-hover:translate-y-0 duration-500 font-bold shadow-xl shadow-black/10">
+                  Quick Add • $1,450
+                </button>
+              </div>
+            </div>
+            <div class="flex justify-between items-end pr-md">
+              <div class="space-y-xs">
+                <h4 class="font-headline-lg text-headline-lg font-bold text-primary group-hover:text-secondary transition-colors">Contemporary Negus Suit</h4>
+                <p class="font-body-md text-body-md text-on-surface-variant">Tailored Charcoal Grey Suit with Intricate Gold lapels</p>
+              </div>
+              <div class="text-right">
+                <p class="font-label-lg text-headline-md font-bold text-secondary mb-1">$1,450</p>
+                <a href="product.html" class="text-xs font-bold tracking-widest uppercase hover:underline">Explore Details</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Tall Card (Artisan Gabi Tunic - Span 4) -->
+          <div class="product-card group sm:col-span-3 lg:col-span-4 mb-lg cursor-pointer flex flex-col justify-between" data-category="tunics">
+            <div class="relative aspect-[3/4] overflow-hidden bg-surface-container mb-md border border-outline/5 hover-zoom-container">
+              <img alt="The Artisan Gabi Tunic" class="image-zoom w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDEmj5AOH4ciFe4Xu8JtQR1lt3cvII18TgmGFOKYDGqbgZOHiCPr1wlPh402wtx_jS013EVN_LPGVunAJmk8lQznITelibGop1wZosXrA-NFB7jOK4joBg78-r59bAaP84ysVjDbl9LRh4B9U9RFOn6yLZ5_coMhGucWU1uQdHSa2odIblmovUsTG15_sh1zX6obFQfvDHNcxxsCZ1Do13N1Z8p1HLKpGubmZjUDSTdquhoLKNI0jnGqnPihL3uf-FHKAxPFEkmbs"/>
+              <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                <button data-product-id="gabi-tunic" class="add-to-cart-btn bg-[#1a1a1a] text-white px-lg py-md tracking-widest font-label-lg uppercase border border-[#1a1a1a] hover:bg-[#d4af37] hover:text-[#1a1a1a] transition-all transform translate-y-4 group-hover:translate-y-0 duration-500 font-bold shadow-xl shadow-black/10">
+                  Quick Add • $720
+                </button>
+              </div>
+            </div>
+            <div class="space-y-xs">
+              <div class="flex justify-between items-baseline">
+                <h4 class="font-headline-md text-headline-md font-bold">The Artisan Gabi Tunic</h4>
+                <span class="font-bold text-secondary font-headline-md text-sm">$720</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant">Hand-spun organic cotton weave</p>
+            </div>
+          </div>
+
+          <!-- 3. Medium Blazer Card (City Negade Blazer - Span 5) -->
+          <div class="product-card group sm:col-span-3 lg:col-span-5 mb-lg cursor-pointer mt-0 lg:-mt-12 flex flex-col justify-between" data-category="tunics">
+            <div class="relative aspect-square overflow-hidden bg-surface-container mb-md border border-outline/5 hover-zoom-container">
+              <img alt="City Negade Blazer" class="image-zoom w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7si1vTCGyOBQo5aElSk334feMezql9lBWEuIhes1GJ9IoUPhLv5oJT-0pJuKraG65EYyVPbxaRMACa9X47ie_3pjo5lTva-2GF9_985G9EkFA_rl3JDtwi0jKXkyrB2CeKFPvLUfHFplUnU6kGSpRNGBf1owB5dqbjXtwqDgYUf1Tc1W5g4k_DFT05XVC-nePDf0-LPuaMjMdWV1TzuS679PhSIVNzgpVOQpZbMesz-rAfCL1k7Zwor99xXD5zlk8Bb77ayShBMM"/>
+              <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                <button data-product-id="negade-blazer" class="add-to-cart-btn bg-[#1a1a1a] text-white px-lg py-md tracking-widest font-label-lg uppercase border border-[#1a1a1a] hover:bg-[#d4af37] hover:text-[#1a1a1a] transition-all transform translate-y-4 group-hover:translate-y-0 duration-500 font-bold shadow-xl shadow-black/10">
+                  Quick Add • $890
+                </button>
+              </div>
+            </div>
+            <div class="space-y-xs">
+              <div class="flex justify-between items-baseline">
+                <h4 class="font-headline-md text-headline-md font-bold">City Negade Blazer</h4>
+                <span class="font-bold text-secondary font-headline-md text-sm">$890</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant">Navy Blue Italian Linen / Traditional pocket detail</p>
+            </div>
+          </div>
+
+          <!-- 4. Accessory Belt (Axumite Belt - Span 3) -->
+          <div class="product-card group sm:col-span-2 lg:col-span-3 mb-lg cursor-pointer flex flex-col justify-between" data-category="accessories">
+            <div class="relative aspect-[2/3] overflow-hidden bg-surface-container mb-md border border-outline/5 hover-zoom-container">
+              <img alt="Axumite Leather Belt" class="image-zoom w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHtCntVzkRH3PIKKKBUUiHxLxlhZYHFAUWq3C5yaoC0oJRh8gz8sJgWw7ts69YtuZRo783GY1MzBm7wcmOr-7GH4jv76yDwTWniRBH-L6Uwur8Zwwgq0wWHYD_Kkc2HMHOqZLgQdoS_LYIf0xeJc5BAqC472rFsOxEnznRie4rwnADiuWwzW9Px94Lw0PHQtDdCDwVr6QYVuQ71gBIZVEyuin8FEi0u8J--gD3CM34jcM5L3ueCaqbTzAyhDFZZtSm37FBwCrJg3Y"/>
+              <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                <button data-product-id="axumite-belt" class="add-to-cart-btn bg-[#1a1a1a] text-white px-lg py-md tracking-widest font-label-lg uppercase border border-[#1a1a1a] hover:bg-[#d4af37] hover:text-[#1a1a1a] transition-all transform translate-y-4 group-hover:translate-y-0 duration-500 font-bold shadow-xl shadow-black/10">
+                  Quick Add • $340
+                </button>
+              </div>
+            </div>
+            <div class="space-y-xs">
+              <div class="flex justify-between items-baseline">
+                <h4 class="font-headline-md text-headline-md font-bold">Axumite Leather Belt</h4>
+                <span class="font-bold text-secondary font-label-lg">$340</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant">Vegetable-tanned with Gold plaque</p>
+            </div>
+          </div>
+
+          <!-- 5. Knit Wool Vest (Imperial Ritual Vest - Span 4) -->
+          <div class="product-card group sm:col-span-4 lg:col-span-4 mb-lg cursor-pointer flex flex-col justify-between" data-category="accessories">
+            <div class="relative aspect-[4/5] overflow-hidden bg-surface-container mb-md border border-outline/5 hover-zoom-container">
+              <img alt="Imperial Ritual Vest" class="image-zoom w-full h-full object-cover hover-zoom-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7r4L-hRe8rLWr0hLadRlJS1egeUffXFzsUHfRqgKvqhFxenHlGBGqvx4w7LasTNsF97ubmjtjKESQh0MVMf_O3rCDXeZFveYacifIy3PZpXGPqnAcfCwsL5cWJfZsJo6dzdym5MfHymDplo0zIykdPI0JGsoTyECtCyRMHFOz_eQaOnVpfLGnRoa7OJ9aPW-jG6eQ-bUjryTEwYPOVOrfH3KiD8FV3I8JqmVMZn8mRmriyOFtkE18pPCCD5IJ8ru50XMOa2ZBq38"/>
+              <div class="absolute top-0 right-0 bg-[#1a1a1a] text-white px-md py-xs font-label-sm uppercase tracking-widest m-sm text-[9px] font-bold">
+                Exclusive
+              </div>
+              <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                <button data-product-id="ritual-vest" class="add-to-cart-btn bg-[#1a1a1a] text-white px-lg py-md tracking-widest font-label-lg uppercase border border-[#1a1a1a] hover:bg-[#d4af37] hover:text-[#1a1a1a] transition-all transform translate-y-4 group-hover:translate-y-0 duration-500 font-bold shadow-xl shadow-black/10">
+                  Quick Add • $680
+                </button>
+              </div>
+            </div>
+            <div class="space-y-xs">
+              <div class="flex justify-between items-baseline">
+                <h4 class="font-headline-md text-headline-md font-bold">Imperial Ritual Vest</h4>
+                <span class="font-bold text-secondary font-headline-md text-sm">$680</span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface-variant">Premium Axumite Weave structured wool</p>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Pagination -->
+        <div class="mt-xl flex items-center justify-center gap-sm md:gap-md border-t border-outline-variant pt-xl">
+          <button class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-outline-variant hover:border-primary transition-all rounded-full group">
+            <span class="material-symbols-outlined group-hover:-translate-x-[2px] transition-transform text-[18px]">chevron_left</span>
+          </button>
+          <div class="flex gap-xs md:gap-sm">
+            <button class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-primary text-white font-label-lg rounded-full shadow-md text-sm">1</button>
+            <button class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-outline-variant hover:border-primary font-label-lg transition-all rounded-full text-sm">2</button>
+            <button class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-outline-variant hover:border-primary font-label-lg transition-all rounded-full text-sm">3</button>
+          </div>
+          <button class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-outline-variant hover:border-primary transition-all rounded-full group">
+            <span class="material-symbols-outlined group-hover:translate-x-[2px] transition-transform text-[18px]">chevron_right</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MOBILE: Filter Bottom Sheet -->
+  <div id="filter-overlay" class="fixed inset-0 bg-black/50 z-40 backdrop-blur-sm md:hidden"></div>
+  <div id="filter-drawer" class="fixed bottom-0 left-0 right-0 z-50 bg-surface border-t-2 border-[#d4af37] md:hidden max-h-[80vh] overflow-y-auto">
+    <div class="px-md pt-md pb-xl">
+      <!-- Drag handle -->
+      <div class="w-10 h-1 bg-outline-variant mx-auto mb-lg rounded-full"></div>
+      
+      <div class="flex justify-between items-center mb-lg">
+        <span class="font-label-lg uppercase tracking-widest text-xs font-bold">Filter & Sort</span>
+        <button id="filter-close-btn" class="hover:text-secondary transition-colors">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+
+      <!-- Category -->
+      <div class="mb-lg">
+        <h3 class="font-label-sm uppercase tracking-[0.2em] text-[#d4af37] text-xs font-bold mb-md">Category</h3>
+        <div class="grid grid-cols-2 gap-sm">
+          <button onclick="filterCategory('all'); closeFilterDrawer();" class="border border-outline py-md font-label-sm uppercase tracking-wider text-xs font-bold hover:border-primary transition-all text-center">All Collections</button>
+          <button onclick="filterCategory('suits'); closeFilterDrawer();" class="border border-outline py-md font-label-sm uppercase tracking-wider text-xs font-bold hover:border-primary transition-all text-center">Formal Suits</button>
+          <button onclick="filterCategory('tunics'); closeFilterDrawer();" class="border border-outline py-md font-label-sm uppercase tracking-wider text-xs font-bold hover:border-primary transition-all text-center">The Gabi Edit</button>
+          <button onclick="filterCategory('accessories'); closeFilterDrawer();" class="border border-outline py-md font-label-sm uppercase tracking-wider text-xs font-bold hover:border-primary transition-all text-center">Accents &amp; Belts</button>
+        </div>
+      </div>
+
+      <!-- Size -->
+      <div class="mb-lg">
+        <h3 class="font-label-sm uppercase tracking-[0.2em] text-[#d4af37] text-xs font-bold mb-md">Size</h3>
+        <div class="flex gap-sm flex-wrap">
+          <button class="w-12 h-12 border border-outline-variant hover:border-primary flex items-center justify-center transition-all text-xs font-bold">S</button>
+          <button class="w-12 h-12 border border-primary bg-primary text-white flex items-center justify-center font-bold text-xs">M</button>
+          <button class="w-12 h-12 border border-outline-variant hover:border-primary flex items-center justify-center transition-all text-xs font-bold">L</button>
+          <button class="w-12 h-12 border border-outline-variant hover:border-primary flex items-center justify-center transition-all text-xs font-bold">XL</button>
+        </div>
+      </div>
+
+      <!-- Sort -->
+      <div class="mb-lg">
+        <h3 class="font-label-sm uppercase tracking-[0.2em] text-[#d4af37] text-xs font-bold mb-md">Sort By</h3>
+        <div class="flex flex-col gap-sm">
+          <button class="text-left font-body-md text-sm font-bold border-b border-primary pb-xs">Featured</button>
+          <button class="text-left font-body-md text-sm text-on-surface-variant hover:text-primary transition-all">Price: Low to High</button>
+          <button class="text-left font-body-md text-sm text-on-surface-variant hover:text-primary transition-all">Price: High to Low</button>
+          <button class="text-left font-body-md text-sm text-on-surface-variant hover:text-primary transition-all">Newest Arrivals</button>
+        </div>
+      </div>
+
+      <button onclick="closeFilterDrawer()" class="w-full bg-primary text-white py-md font-label-lg uppercase tracking-[0.2em] font-bold hover:bg-secondary transition-colors">
+        Apply Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. Premium Footer -->
+  <footer class="bg-[#1a1a1a] text-white border-t border-outline">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-xl px-md md:px-lg py-xl max-w-container-max mx-auto">
+      <div class="space-y-md">
+        <h2 class="font-headline-lg text-headline-lg text-white tracking-tighter uppercase font-bold">Habesha Thread</h2>
+        <p class="font-body-md text-white/70 leading-relaxed">
+          Modern Heritage. A high-end celebration of Ethiopian textile weaving craftsmanship through the lens of sophisticated contemporary gents tailoring.
+        </p>
+        <div class="flex gap-md mt-lg">
+          <a class="opacity-70 hover:opacity-100 text-white transition-all" href="#"><span class="material-symbols-outlined">public</span></a>
+          <a class="opacity-70 hover:opacity-100 text-white transition-all" href="#"><span class="material-symbols-outlined">share</span></a>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-md">
+        <div class="flex flex-col gap-sm">
+          <span class="font-label-lg uppercase tracking-widest text-[#d4af37] mb-xs text-xs font-bold">Curation</span>
+          <a class="text-white/70 font-body-md hover:text-white hover:underline transition-all" href="collection.html">Suits Edit</a>
+          <a class="text-white/70 font-body-md hover:text-white hover:underline transition-all" href="collection.html">Tunics Edit</a>
+          <a class="text-white/70 font-body-md hover:text-white hover:underline transition-all" href="atelier.html">Bespoke Gallery</a>
+        </div>
+        <div class="flex flex-col gap-sm">
+          <span class="font-label-lg uppercase tracking-widest text-[#d4af37] mb-xs text-xs font-bold">Services</span>
+          <a class="text-white/70 font-body-md hover:text-white hover:underline transition-all" href="#">Contact Atelier</a>
+          <a class="text-white/70 font-body-md hover:text-white hover:underline transition-all" href="#">Shipping &amp; Returns</a>
+        </div>
+      </div>
+      <div class="space-y-md">
+        <span class="font-label-lg uppercase tracking-widest text-[#d4af37] text-xs font-bold">Atelier Gazette</span>
+        <p class="font-body-md text-white/70">Sign up for priority releases and bespoke weaving diaries.</p>
+        <form onsubmit="event.preventDefault(); alert('Subscribed to Gazette!');" class="flex border-b border-white/20 pb-xs focus-within:border-secondary transition-colors">
+          <input class="bg-transparent border-none text-white placeholder-white/40 focus:ring-0 w-full font-body-md py-xs focus:outline-none" placeholder="Email Address" type="email" required/>
+          <button class="material-symbols-outlined text-[#d4af37]" type="submit">arrow_forward</button>
+        </form>
+      </div>
+    </div>
+    <div class="max-w-container-max mx-auto px-md md:px-lg py-md border-t border-white/5 text-center">
+      <p class="font-label-sm text-white/30 text-[11px]">© 2026 Habesha Thread. Modern Heritage. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Application Logic JS Load -->
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+
+  <script>
+    // ── Mobile Drawer Logic ─────────────────────────────────
+    const drawer = document.getElementById('mobile-drawer');
+    const drawerOverlay = document.getElementById('mobile-drawer-overlay');
+    const menuTrigger = document.getElementById('mobile-menu-trigger');
+    const drawerClose = document.getElementById('mobile-drawer-close');
+
+    function openMobileDrawer() {
+      drawer.classList.remove('translate-x-full');
+    }
+    function closeMobileDrawer() {
+      drawer.classList.add('translate-x-full');
+    }
+
+    menuTrigger && menuTrigger.addEventListener('click', openMobileDrawer);
+    drawerClose && drawerClose.addEventListener('click', closeMobileDrawer);
+    drawerOverlay && drawerOverlay.addEventListener('click', closeMobileDrawer);
+
+    // ── Filter Bottom Sheet ─────────────────────────────────
+    const filterOverlay = document.getElementById('filter-overlay');
+    const filterDrawer = document.getElementById('filter-drawer');
+    const filterBtn = document.getElementById('mobile-filter-btn');
+    const filterCloseBtn = document.getElementById('filter-close-btn');
+
+    function openFilterDrawer() {
+      filterDrawer.classList.add('open');
+      filterOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeFilterDrawer() {
+      filterDrawer.classList.remove('open');
+      filterOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    filterBtn && filterBtn.addEventListener('click', openFilterDrawer);
+    filterCloseBtn && filterCloseBtn.addEventListener('click', closeFilterDrawer);
+    filterOverlay && filterOverlay.addEventListener('click', closeFilterDrawer);
+
+    // ── Category Filter Logic ───────────────────────────────
+    function filterCategory(cat) {
+      // Update desktop sidebar
+      const desktopFilterBtns = ['cat-all', 'cat-suits', 'cat-tunics', 'cat-accessories'];
+      desktopFilterBtns.forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.classList.remove('font-bold', 'border-b', 'border-primary');
+          btn.classList.add('text-on-surface-variant');
+        }
+      });
+      const activeDesktopBtn = document.getElementById(`cat-${cat}`);
+      if (activeDesktopBtn) {
+        activeDesktopBtn.classList.add('font-bold', 'border-b', 'border-primary');
+        activeDesktopBtn.classList.remove('text-on-surface-variant');
+      }
+
+      // Update mobile category pills
+      document.querySelectorAll('.cat-pill').forEach(pill => {
+        pill.classList.remove('active');
+        if (pill.dataset.cat === cat) pill.classList.add('active');
+      });
+
+      // Filter cards (both mobile + desktop)
+      const cards = document.querySelectorAll('.product-card');
+      let visibleCount = 0;
+      cards.forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        if (cat === 'all' || cardCat === cat) {
+          card.style.display = '';
+          card.classList.remove('hidden-card');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden-card');
+          setTimeout(() => { if (card.classList.contains('hidden-card')) card.style.display = 'none'; }, 350);
+        }
+      });
+
+      document.getElementById('total-works').textContent = visibleCount;
+    }
+    
+    filterCategory('all');
+  </script>
+</body>
+</html>

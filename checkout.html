@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Habesha Thread | Checkout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { surface: "#fbf9f8", primary: "#1a1a1a", secondary: "#735c00", gold: "#d4af37", outline: "#747878" },
+        fontFamily: { headline: ["Playfair Display"], body: ["Inter"] }
+      }}
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" rel="stylesheet"/>
+  <link href="css/custom.css" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-primary font-body min-h-screen">
+
+  <nav class="border-b border-outline/10 bg-surface/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-6 py-5 flex justify-between items-center">
+      <a href="index.html" class="font-headline text-2xl font-bold uppercase tracking-tighter">Habesha Thread</a>
+      <span class="text-xs uppercase tracking-[0.3em] text-secondary">Step 1 of 2 · Shipping</span>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
+
+    <section class="lg:col-span-2 space-y-8">
+      <header class="space-y-2">
+        <span class="text-xs uppercase tracking-[0.3em] text-secondary">Atelier Checkout</span>
+        <h1 class="font-headline text-4xl font-bold uppercase">Shipping Details</h1>
+        <p class="text-sm text-on-surface-variant/80">Tell us where to deliver your curation. The next step will be payment.</p>
+      </header>
+
+      <form id="shipping-form" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="space-y-1">
+            <span class="text-xs uppercase tracking-widest font-semibold">Full Name</span>
+            <input required name="name" type="text" class="w-full border border-outline/30 px-4 py-3 focus:border-primary focus:outline-none bg-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs uppercase tracking-widest font-semibold">Email</span>
+            <input required name="email" type="email" class="w-full border border-outline/30 px-4 py-3 focus:border-primary focus:outline-none bg-white" />
+          </label>
+        </div>
+
+        <label class="space-y-1 block">
+          <span class="text-xs uppercase tracking-widest font-semibold">Address Line 1</span>
+          <input required name="line1" type="text" class="w-full border border-outline/30 px-4 py-3 focus:border-primary focus:outline-none bg-white" />
+        </label>
+        <label class="space-y-1 block">
+          <span class="text-xs uppercase tracking-widest font-semibold">Address Line 2 (optional)</span>
+          <input name="line2" type="text" class="w-full border border-outline/30 px-4 py-3 focus:border-primary focus:outline-none bg-white" />
+        </label>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <label class="space-y-1">
+            <span class="text-xs uppercase tracking-widest font-semibold">City</span>
+            <input required name="city" type="text" class="w-full border border-outline/30 px-4 py-3 focus:border-primary focus:outline-none bg-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs uppercase tracking-widest font-semibold">Region / State</span>
+            <input name="region" type="text" class="w-full border border-outline/30 px-4 py-3 focus:border-primary focus:outline-none bg-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs uppercase tracking-widest font-semibold">Postal Code</span>
+            <input required name="postal_code" type="text" class="w-full border border-outline/30 px-4 py-3 focus:border-primary focus:outline-none bg-white" />
+          </label>
+        </div>
+
+        <label class="space-y-1 block">
+          <span class="text-xs uppercase tracking-widest font-semibold">Country</span>
+          <input required name="country" type="text" value="Ethiopia" class="w-full border border-outline/30 px-4 py-3 focus:border-primary focus:outline-none bg-white" />
+        </label>
+
+        <div id="form-error" class="text-red-600 text-sm hidden"></div>
+
+        <button id="continue-btn" type="submit"
+          class="w-full bg-primary text-white py-4 font-semibold uppercase tracking-[0.2em] text-sm hover:bg-gold hover:text-primary transition-all">
+          Continue to Payment
+        </button>
+      </form>
+    </section>
+
+    <aside class="lg:col-span-1">
+      <div class="sticky top-28 border border-outline/15 p-6 bg-white space-y-5">
+        <h2 class="font-headline text-xl font-bold uppercase border-b border-outline/15 pb-3">Your Bag</h2>
+        <div id="summary-items" class="space-y-4 max-h-80 overflow-y-auto"></div>
+        <div class="border-t border-outline/15 pt-4 space-y-2 text-sm">
+          <div class="flex justify-between"><span>Subtotal</span><span id="sum-subtotal">$0.00</span></div>
+          <div class="flex justify-between"><span>Shipping</span><span class="italic text-on-surface-variant">calculated next</span></div>
+          <div class="flex justify-between font-bold text-base pt-2 border-t border-outline/10">
+            <span>Estimated Total</span><span id="sum-total">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    async function loadSummary() {
+      const itemsEl = document.getElementById('summary-items');
+      try {
+        const { cart } = await HTApi.getCart();
+        if (!cart.items || cart.items.length === 0) {
+          itemsEl.innerHTML = '<p class="text-sm italic text-on-surface-variant">Your bag is empty.</p>';
+          document.getElementById('continue-btn').disabled = true;
+          document.getElementById('continue-btn').classList.add('opacity-50', 'cursor-not-allowed');
+          return;
+        }
+        itemsEl.innerHTML = cart.items.map(i => `
+          <div class="flex gap-3 text-sm">
+            <img src="${i.image || ''}" class="w-14 h-16 object-cover border border-outline/10" alt="${i.name}" />
+            <div class="flex-1 space-y-0.5">
+              <p class="font-semibold uppercase text-xs">${i.name}</p>
+              <p class="text-xs text-on-surface-variant">Size ${i.size_label} · Qty ${i.qty}</p>
+            </div>
+            <p class="font-semibold text-xs">$${(i.line_total_cents / 100).toLocaleString()}</p>
+          </div>
+        `).join('');
+        document.getElementById('sum-subtotal').textContent = `$${cart.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        document.getElementById('sum-total').textContent = `$${cart.subtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+      } catch (err) {
+        itemsEl.innerHTML = `<p class="text-sm text-red-600">${err.message}</p>`;
+      }
+    }
+
+    document.getElementById('shipping-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const errEl = document.getElementById('form-error');
+      errEl.classList.add('hidden');
+      const btn = document.getElementById('continue-btn');
+      btn.disabled = true;
+      btn.textContent = 'Creating order...';
+      try {
+        const { order } = await HTApi.createOrder({
+          customer: { name: fd.get('name'), email: fd.get('email') },
+          shipping_address: {
+            line1: fd.get('line1'),
+            line2: fd.get('line2') || undefined,
+            city: fd.get('city'),
+            region: fd.get('region') || undefined,
+            postal_code: fd.get('postal_code'),
+            country: fd.get('country'),
+          },
+        });
+        window.location.href = `payment.html?order=${encodeURIComponent(order.order_no)}`;
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Continue to Payment';
+      }
+    });
+
+    loadSummary();
+  </script>
+</body>
+</html>

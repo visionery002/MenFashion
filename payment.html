@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Habesha Thread | Payment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: { surface: "#fbf9f8", primary: "#1a1a1a", secondary: "#735c00", gold: "#d4af37", outline: "#747878" },
+        fontFamily: { headline: ["Playfair Display"], body: ["Inter"] }
+      }}
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" rel="stylesheet"/>
+  <link href="css/custom.css" rel="stylesheet"/>
+</head>
+<body class="bg-surface text-primary font-body min-h-screen">
+
+  <nav class="border-b border-outline/10 bg-surface/90 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-6 py-5 flex justify-between items-center">
+      <a href="index.html" class="font-headline text-2xl font-bold uppercase tracking-tighter">Habesha Thread</a>
+      <span class="text-xs uppercase tracking-[0.3em] text-secondary">Step 2 of 2 · Payment</span>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
+
+    <section class="lg:col-span-2 space-y-8">
+      <header class="space-y-2">
+        <span class="text-xs uppercase tracking-[0.3em] text-secondary">Simulated Payment</span>
+        <h1 class="font-headline text-4xl font-bold uppercase">Pay with Card</h1>
+        <p class="text-sm text-on-surface-variant/80">
+          This is a demo. No real payment is processed — any input is accepted.
+        </p>
+      </header>
+
+      <div id="loading" class="text-sm italic">Loading order...</div>
+      <div id="order-error" class="text-sm text-red-600 hidden"></div>
+
+      <form id="payment-form" class="space-y-6 hidden">
+        <label class="space-y-1 block">
+          <span class="text-xs uppercase tracking-widest font-semibold">Cardholder Name</span>
+          <input required name="card_name" type="text" value="A. Negus" class="w-full border border-outline/30 px-4 py-3 bg-white" />
+        </label>
+        <label class="space-y-1 block">
+          <span class="text-xs uppercase tracking-widest font-semibold">Card Number</span>
+          <input required name="card_number" inputmode="numeric" value="4242 4242 4242 4242"
+            class="w-full border border-outline/30 px-4 py-3 bg-white font-mono tracking-widest" />
+        </label>
+        <div class="grid grid-cols-2 gap-4">
+          <label class="space-y-1">
+            <span class="text-xs uppercase tracking-widest font-semibold">Expiry (MM/YY)</span>
+            <input required name="exp" type="text" value="12/29" class="w-full border border-outline/30 px-4 py-3 bg-white font-mono" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-xs uppercase tracking-widest font-semibold">CVC</span>
+            <input required name="cvc" type="text" value="123" class="w-full border border-outline/30 px-4 py-3 bg-white font-mono" />
+          </label>
+        </div>
+
+        <div id="pay-error" class="text-red-600 text-sm hidden"></div>
+
+        <button id="pay-btn" type="submit"
+          class="w-full bg-primary text-white py-4 font-semibold uppercase tracking-[0.2em] text-sm hover:bg-gold hover:text-primary transition-all">
+          Pay <span id="pay-amount">$0.00</span>
+        </button>
+
+        <p class="text-[10px] uppercase tracking-widest text-on-surface-variant text-center pt-2">
+          Demo only · Not a real payment processor
+        </p>
+      </form>
+    </section>
+
+    <aside class="lg:col-span-1">
+      <div class="sticky top-28 border border-outline/15 p-6 bg-white space-y-5">
+        <h2 class="font-headline text-xl font-bold uppercase border-b border-outline/15 pb-3">Order Summary</h2>
+        <div id="summary-meta" class="text-xs space-y-1 text-on-surface-variant"></div>
+        <div id="summary-items" class="space-y-4 max-h-72 overflow-y-auto"></div>
+        <div class="border-t border-outline/15 pt-4 space-y-2 text-sm">
+          <div class="flex justify-between"><span>Subtotal</span><span id="sum-subtotal">—</span></div>
+          <div class="flex justify-between"><span>Shipping</span><span id="sum-shipping">—</span></div>
+          <div class="flex justify-between font-bold text-base pt-2 border-t border-outline/10">
+            <span>Total</span><span id="sum-total">—</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const orderNo = params.get('order');
+
+    async function loadOrder() {
+      const loading = document.getElementById('loading');
+      const errEl = document.getElementById('order-error');
+      const form = document.getElementById('payment-form');
+
+      if (!orderNo) {
+        loading.classList.add('hidden');
+        errEl.textContent = 'No order specified.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const { order } = await HTApi.getOrder(orderNo);
+
+        document.getElementById('summary-meta').innerHTML = `
+          <p>Order <span class="font-mono text-primary">${order.order_no}</span></p>
+          <p>${order.customer_name} · ${order.customer_email}</p>
+        `;
+
+        document.getElementById('summary-items').innerHTML = order.items.map(i => `
+          <div class="flex gap-3 text-sm">
+            <img src="${i.image || ''}" class="w-14 h-16 object-cover border border-outline/10" alt="${i.name}" />
+            <div class="flex-1 space-y-0.5">
+              <p class="font-semibold uppercase text-xs">${i.name}</p>
+              <p class="text-xs text-on-surface-variant">Size ${i.size_label} · Qty ${i.qty}</p>
+            </div>
+            <p class="font-semibold text-xs">$${i.line_total.toLocaleString()}</p>
+          </div>
+        `).join('');
+
+        const fmt = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+        document.getElementById('sum-subtotal').textContent = fmt(order.subtotal);
+        document.getElementById('sum-shipping').textContent = order.shipping > 0 ? fmt(order.shipping) : 'Free';
+        document.getElementById('sum-total').textContent = fmt(order.total);
+        document.getElementById('pay-amount').textContent = fmt(order.total);
+
+        loading.classList.add('hidden');
+        form.classList.remove('hidden');
+
+        if (order.status === 'paid') {
+          window.location.href = `confirmation.html?order=${encodeURIComponent(orderNo)}`;
+        }
+      } catch (err) {
+        loading.classList.add('hidden');
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('payment-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('pay-btn');
+      const errEl = document.getElementById('pay-error');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      const original = btn.innerHTML;
+      btn.textContent = 'Processing...';
+      try {
+        await HTApi.confirmFakePayment(orderNo);
+        HTApi.clearCartId();
+        window.location.href = `confirmation.html?order=${encodeURIComponent(orderNo)}`;
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = original;
+      }
+    });
+
+    loadOrder();
+  </script>
+</body>
+</html>
